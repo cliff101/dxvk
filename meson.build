@@ -95,6 +95,7 @@ if platform == 'windows'
   lib_d3d9    = cpp.find_library('d3d9')
   lib_d3d11   = cpp.find_library('d3d11')
   lib_dxgi    = cpp.find_library('dxgi')
+  lib_ws2_32  = cpp.find_library('ws2_32')
 
   if dxvk_is_msvc
     lib_d3dcompiler_47 = cpp.find_library('d3dcompiler')

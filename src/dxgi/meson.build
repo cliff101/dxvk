@@ -13,8 +13,14 @@ dxgi_src = [
   'dxgi_swapchain.cpp',
 ]
 
+dxgi_deps         = [ dxvk_dep ]
 dxgi_ld_args      = []
 dxgi_link_depends = []
+
+if platform == 'windows'
+  dxgi_src  += 'dxgi_duplication.cpp'
+  dxgi_deps += lib_ws2_32
+endif
 
 if platform != 'windows'
   dxgi_ld_args      += [ '-Wl,--version-script', join_paths(meson.current_source_dir(), 'dxgi.sym') ]
@@ -22,7 +28,7 @@ if platform != 'windows'
 endif
 
 dxgi_dll = shared_library(dxvk_name_prefix+'dxgi', dxgi_src, dxgi_res,
-  dependencies        : [ dxvk_dep ],
+  dependencies        : dxgi_deps,
   include_directories : dxvk_include_path,
   install             : true,
   vs_module_defs      : 'dxgi'+def_spec_ext,

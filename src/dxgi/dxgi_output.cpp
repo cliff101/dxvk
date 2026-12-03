@@ -8,6 +8,7 @@
 #include <string>
 
 #include "dxgi_adapter.h"
+#include "dxgi_duplication.h"
 #include "dxgi_factory.h"
 #include "dxgi_output.h"
 #include "dxgi_swapchain.h"
@@ -496,14 +497,23 @@ namespace dxvk {
 
     if (!pDevice)
       return E_INVALIDARG;
-    
+
+    if (SupportedFormatsCount && std::find(pSupportedFormats, pSupportedFormats + SupportedFormatsCount,
+        DXGI_FORMAT_B8G8R8A8_UNORM) == pSupportedFormats + SupportedFormatsCount)
+      return DXGI_ERROR_UNSUPPORTED;
+
+#ifdef _WIN32
+    HRESULT hr = DxgiOutputDuplication::Create(this, pDevice, ppOutputDuplication);
+#else
+    HRESULT hr = DXGI_ERROR_UNSUPPORTED;
+#endif
+
     static bool s_errorShown = false;
 
-    if (!std::exchange(s_errorShown, true))
+    if (hr == DXGI_ERROR_UNSUPPORTED && !std::exchange(s_errorShown, true))
       Logger::err("DxgiOutput::DuplicateOutput1: Not implemented");
-    
-    // At least return a valid error code
-    return DXGI_ERROR_UNSUPPORTED;
+
+    return hr;
   }
 
 
